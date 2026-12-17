@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ismail Photo Frame</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff8f1;font-family:Arial,sans-serif;color:#17452b}
+header{background:#08743e;color:white;text-align:center;padding:25px 10px}
+header h1{margin:0;font-size:27px}
+main{max-width:500px;margin:20px auto;padding:15px}
+.card{background:white;padding:18px;border-radius:16px;margin-bottom:18px;box-shadow:0 3px 12px #0001}
+h2{font-size:19px}
+label{display:block;font-weight:bold;margin:15px 0 8px}
+input{width:100%;padding:12px;border:1px solid #ccc;border-radius:9px}
+canvas{width:100%;border-radius:10px;background:#e5eee7}
+button{width:100%;padding:14px;background:#08743e;color:white;border:0;border-radius:10px;font-size:16px;margin-top:12px}
+button:disabled{opacity:.5}
+footer{text-align:center;padding:20px;color:#66806f}
+</style>
+</head>
+<body>
+<header>
+<h1>📸 ismail Photo Frame</h1>
+<p>Your Photo, Your Style</p>
+</header>
+<main>
+<div class="card">
+<h2>🌿 আপনার ছবি তৈরি করুন</h2>
+<label>১. নিজের ছবি দিন</label>
+<input type="file" id="photo" accept="image/*">
+<label>২. PNG ফটো ফ্রেম দিন</label>
+<input type="file" id="frame" accept="image/png">
+</div>
+<div class="card">
+<h2>✨ ছবির প্রিভিউ</h2>
+<canvas id="canvas" width="1080" height="1080"></canvas>
+<button id="download" disabled>⬇ ছবি ডাউনলোড করুন</button>
+</div>
+</main>
+<footer>© 2026 ismail Photo Frame</footer>
+<script>
+const c=document.getElementById('canvas');
+const x=c.getContext('2d');
+let p=null,f=null;
+function load(file,cb){
+if(!file)return;
+const img=new Image();
+const url=URL.createObjectURL(file);
+img.onload=()=>{cb(img);URL.revokeObjectURL(url);draw()};
+img.src=url;
+}
+function draw(){
+x.clearRect(0,0,1080,1080);
+x.fillStyle='#e5eee7';
+x.fillRect(0,0,1080,1080);
+if(p){
+let s=Math.max(1080/p.width,1080/p.height);
+let w=p.width*s,h=p.height*s;
+x.drawImage(p,(1080-w)/2,(1080-h)/2,w,h);
+}
+if(f)x.drawImage(f,0,0,1080,1080);
+document.getElementById('download').disabled=!(p&&f);
+}
+document.getElementById('photo').onchange=e=>load(e.target.files[0],i=>p=i);
+document.getElementById('frame').onchange=e=>load(e.target.files[0],i=>f=i);
+document.getElementById('download').onclick=()=>{
+let a=document.createElement('a');
+a.download='ismail-photo.png';
+a.href=c.toDataURL('image/png');
+a.click();
+};
+draw();
+</script>
+</body>
+</html>
