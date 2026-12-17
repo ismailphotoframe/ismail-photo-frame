@@ -1,177 +1,97 @@
 
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ismail Photo Frame</title>
+<title>Ismail Photo Frame</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#eff8f1;
- color:#173d27;
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f0fff4;
+  text-align: center;
 }
-header{
- background:#08743e;
- color:white;
- text-align:center;
- padding:22px 10px;
+header {
+  background: #087a43;
+  color: white;
+  padding: 25px 10px;
 }
-header h1{margin:0;font-size:26px}
-header p{margin:8px 0 0}
-main{max-width:500px;margin:20px auto;padding:15px}
-.card{
- background:white;
- padding:18px;
- border-radius:15px;
- box-shadow:0 3px 15px #0001;
+h1 { margin: 0; }
+.container {
+  padding: 25px 15px;
 }
-h2{font-size:20px}
-label{
- display:block;
- font-weight:bold;
- margin:15px 0 7px;
+.upload {
+  padding: 15px;
+  background: white;
+  border-radius: 12px;
+  max-width: 400px;
+  margin: auto;
 }
-input,select{
- width:100%;
- padding:13px;
- border:1px solid #bbb;
- border-radius:8px;
- font-size:16px;
+canvas {
+  width: 100%;
+  max-width: 350px;
+  margin-top: 20px;
+  background: white;
+  border: 3px solid #087a43;
 }
-canvas{
- width:100%;
- margin-top:15px;
- border-radius:10px;
- background:#eee;
+button {
+  background: #087a43;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  margin: 10px;
+  font-size: 16px;
 }
-button{
- width:100%;
- padding:14px;
- margin-top:12px;
- border:0;
- border-radius:9px;
- background:#08743e;
- color:white;
- font-size:17px;
- font-weight:bold;
-}
-button:disabled{opacity:.5}
-footer{text-align:center;padding:20px;color:#55705d}
 </style>
 </head>
 <body>
-
 <header>
-<h1>🌿 ismail Photo Frame</h1>
-<p>আপনার ছবিকে সাজিয়ে তুলুন সুন্দর ফ্রেমে</p>
+<h1>Ismail Photo Frame</h1>
+<p>আপনার ছবিকে দিন নতুন সাজ</p>
 </header>
 
-<main>
-<div class="card">
-<h2>আপনার ছবি তৈরি করুন</h2>
-
-<label>১. ছবি আপলোড করুন</label>
+<div class="container">
+<div class="upload">
+<h3>আপনার ছবি নির্বাচন করুন</h3>
 <input type="file" id="photo" accept="image/*">
-
-<label>২. ফ্রেম নির্বাচন করুন</label>
-<select id="frame">
-<option value="green">সবুজ ফ্রেম</option>
-<option value="gold">গোল্ডেন ফ্রেম</option>
-<option value="red">লাল ফ্রেম</option>
-</select>
-
-<label>৩. ছবির নিচে নাম লিখুন</label>
-<input type="text" id="caption" placeholder="আপনার নাম লিখুন">
-
-<canvas id="canvas" width="900" height="1100"></canvas>
-
-<button id="download" disabled>⬇ ছবি ডাউনলোড করুন</button>
+<br>
+<canvas id="canvas" width="350" height="350"></canvas>
+<br>
+<button onclick="downloadPhoto()">ছবি ডাউনলোড</button>
 </div>
-</main>
-
-<footer>
-© 2026 ismail Photo Frame
-</footer>
+</div>
 
 <script>
-const photo=document.getElementById("photo");
-const frame=document.getElementById("frame");
-const caption=document.getElementById("caption");
-const canvas=document.getElementById("canvas");
-const ctx=canvas.getContext("2d");
-const download=document.getElementById("download");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+let photo = new Image();
 
-let img=null;
+document.getElementById("photo").onchange = function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  photo.onload = function() {
+    ctx.fillStyle = "white";
+    ctx.fillRect(0,0,350,350);
+    let scale = Math.min(310/photo.width,310/photo.height);
+    let w = photo.width*scale;
+    let h = photo.height*scale;
+    ctx.drawImage(photo,(350-w)/2,(350-h)/2,w,h);
+    ctx.strokeStyle = "#087a43";
+    ctx.lineWidth = 12;
+    ctx.strokeRect(6,6,338,338);
+  };
+  photo.src = URL.createObjectURL(file);
+};
 
-function draw(){
- if(!img)return;
-
- const w=900,h=1100;
- ctx.clearRect(0,0,w,h);
-
- ctx.fillStyle="#ffffff";
- ctx.fillRect(0,0,w,h);
-
- let scale=Math.max(w/img.width,950/img.height);
- let iw=img.width*scale;
- let ih=img.height*scale;
-
- ctx.save();
- ctx.beginPath();
- ctx.rect(30,30,840,940);
- ctx.clip();
- ctx.drawImage(img,(w-iw)/2,(970-ih)/2,iw,ih);
- ctx.restore();
-
- let color={
- green:"#08743e",
- gold:"#c69b32",
- red:"#b52232"
- }[frame.value];
-
- ctx.strokeStyle=color;
- ctx.lineWidth=24;
- ctx.strokeRect(12,12,876,1076);
-
- ctx.strokeStyle="#ffffff";
- ctx.lineWidth=5;
- ctx.strokeRect(35,35,830,1026);
-
- ctx.fillStyle=color;
- ctx.fillRect(30,980,840,90);
-
- ctx.fillStyle="#ffffff";
- ctx.textAlign="center";
- ctx.font="bold 42px sans-serif";
- ctx.fillText(caption.value || "ismail Photo Frame",450,1040);
+function downloadPhoto() {
+  const link = document.createElement("a");
+  link.download = "Ismail-Photo-Frame.png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
 }
-
-photo.addEventListener("change",()=>{
- const file=photo.files[0];
- if(!file)return;
- img=new Image();
- img.onload=()=>{
- draw();
- download.disabled=false;
- };
- img.src=URL.createObjectURL(file);
-});
-
-frame.addEventListener("change",draw);
-caption.addEventListener("input",draw);
-
-download.addEventListener("click",()=>{
- if(!img)return;
- draw();
- const link=document.createElement("a");
- link.download="ismail-photo-frame.png";
- link.href=canvas.toDataURL("image/png");
- link.click();
-});
 </script>
-
 </body>
 </html>
